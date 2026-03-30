@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>SWILL SECURITY || СЛУЖБА ПЕНЕТРАЦИИ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #03070f;
+            font-family: 'Courier New', 'Fira Code', 'Consolas', monospace;
+            color: #b0ffec;
+            background-image: 
+                linear-gradient(rgba(0, 255, 200, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 200, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* HEADER - АДАПТИВ */
+        .header {
+            border-bottom: 1px solid #1effbc;
+            margin-bottom: clamp(15px, 4vw, 25px);
+            padding-bottom: clamp(8px, 2vw, 12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: clamp(0.75rem, 4vw, 1rem);
+            letter-spacing: clamp(2px, 1vw, 3px);
+        }
+
+        .logo .blink {
+            color: #1effbc;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; text-shadow: 0 0 3px #1effbc; }
+            50% { opacity: 0.6; text-shadow: 0 0 8px #1effbc; }
+        }
+
+        .status-badge {
+            font-size: clamp(0.55rem, 3vw, 0.65rem);
+            color: #7a8b8b;
+            border: 1px solid #2a4f4a;
+            padding: clamp(3px, 1.5vw, 5px) clamp(8px, 3vw, 12px);
+            background: #071218;
+            white-space: nowrap;
+        }
+
+        /* СТАТИСТИКА - АДАПТИВНАЯ СЕТКА */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: clamp(8px, 2vw, 15px);
+            margin-bottom: clamp(15px, 4vw, 25px);
+        }
+
+        .stat-card {
+            background: #0a1117e6;
+            border: 1px solid #1e3b3a;
+            padding: clamp(6px, 2vw, 10px) clamp(8px, 2vw, 15px);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: #35e0c0;
+        }
+
+        .stat-number {
+            font-size: clamp(1rem, 5vw, 1.4rem);
+            font-weight: bold;
+            color: #35e0c0;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .stat-label {
+            font-size: clamp(0.45rem, 2.5vw, 0.6rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6f9e92;
+            margin-top: 4px;
+        }
+
+        .stat-trend {
+            font-size: clamp(0.4rem, 2vw, 0.55rem);
+            color: #5f847a;
+            margin-top: 3px;
+        }
+
+        /* API СТАТУС - АДАПТИВ */
+        .api-status {
+            background: #07151c;
+            border: 1px solid #2f7a6b;
+            padding: clamp(6px, 2vw, 10px) clamp(10px, 3vw, 18px);
+            margin-bottom: clamp(15px, 4vw, 25px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: clamp(8px, 2vw, 15px);
+        }
+
+        .api-status-item {
+            display: flex;
+            align-items: center;
+            gap: clamp(4px, 1.5vw, 8px);
+            font-size: clamp(0.55rem, 3vw, 0.7rem);
+        }
+
+        .api-status-led {
+            width: clamp(6px, 2vw, 8px);
+            height: clamp(6px, 2vw, 8px);
+            border-radius: 50%;
+            background: #35e0c0;
+            box-shadow: 0 0 4px #35e0c0;
+            animation: ledPulse 1.5s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes ledPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .online-counter {
+            background: #010508;
+            padding: clamp(2px, 1vw, 4px) clamp(6px, 2vw, 10px);
+            border: 1px solid #35e0c0;
+            font-family: monospace;
+            font-size: clamp(0.6rem, 3vw, 0.75rem);
+        }
+
+        /* ОСНОВНАЯ СЕТКА - АДАПТИВ */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: clamp(15px, 4vw, 25px);
+        }
+
+        .terminal-card {
+            background: #0a1117e6;
+            backdrop-filter: blur(2px);
+            border: 1px solid #1e3b3a;
+            box-shadow: 0 5px 15px -3px rgba(0,0,0,0.6);
+            transition: border-color 0.2s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-card:hover {
+            border-color: #2f7a6b;
+        }
+
+        .card-header {
+            background: #071018;
+            padding: clamp(6px, 2vw, 10px) clamp(10px, 3vw, 18px);
+            border-bottom: 1px solid #1e3b3a;
+            display: flex;
+            justify-content: space-between;
+            font-size: clamp(0.6rem, 3vw, 0.75rem);
+            letter-spacing: 1px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .card-header span:first-child {
+            color: #6a9c8e;
+        }
+
+        .card-header span:last-child {
+            color: #2f7a6b;
+        }
+
+        .card-body {
+            padding: clamp(12px, 4vw, 22px);
+            flex: 1;
+        }
+
+        .input-row {
+            margin-bottom: clamp(12px, 3vw, 18px);
+        }
+
+        label {
+            display: block;
+            font-size: clamp(0.5rem, 2.5vw, 0.65rem);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #6f9e92;
+            margin-bottom: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: #030b0f;
+            border: 1px solid #1f4a44;
+            padding: clamp(8px, 2.5vw, 12px) clamp(10px, 3vw, 14px);
+            color: #c1f2e6;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(0.7rem, 3.5vw, 0.85rem);
+            transition: all 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+            border-radius: 0;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3eaa96;
+            box-shadow: 0 0 6px rgba(62,170,150,0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .price-panel {
+            background: #030b10;
+            border: 1px solid #2f6b5e;
+            padding: clamp(8px, 2.5vw, 12px);
+            text-align: center;
+            margin: clamp(12px, 3vw, 18px) 0;
+        }
+
+        .price-amount {
+            font-size: clamp(1.1rem, 6vw, 1.5rem);
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #35e0c0;
+            display: inline-block;
+            border-right: 2px solid #35e0c0;
+            padding-right: clamp(8px, 2vw, 12px);
+            margin-right: clamp(6px, 2vw, 10px);
+        }
+
+        .price-currency {
+            font-size: clamp(0.65rem, 3.5vw, 0.85rem);
+            color: #6f9e92;
+            display: inline-block;
+        }
+
+        .price-note {
+            font-size: clamp(0.45rem, 2.5vw, 0.6rem);
+            color: #5f847a;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .payment-block {
+            background: #07151c;
+            border-left: 3px solid #35e0c0;
+            padding: clamp(10px, 3vw, 15px);
+            margin: clamp(12px, 3vw, 18px) 0;
+        }
+
+        .card-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #010508;
+            border: 1px solid #2f7a6b;
+            padding: clamp(6px, 2vw, 10px) clamp(10px, 3vw, 14px);
+            margin: 8px 0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-number-display {
+            font-family: monospace;
+            font-size: clamp(0.8rem, 4vw, 1.1rem);
+            letter-spacing: 1px;
+            color: #b5ffe8;
+            word-break: break-all;
+            flex: 1;
+            text-align: center;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #35e0c0;
+            color: #35e0c0;
+            padding: clamp(5px, 2vw, 8px) clamp(12px, 4vw, 18px);
+            cursor: pointer;
+            font-family: monospace;
+            font-size: clamp(0.55rem, 2.5vw, 0.65rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            background: #35e0c022;
+        }
+
+        .copy-btn.copied {
+            background: #35e0c033;
+        }
+
+        .pay-instruction {
+            font-size: clamp(0.5rem, 2.5vw, 0.6rem);
+            color: #6b9b8e;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .action-btn {
+            width: 100%;
+            background: transparent;
+            border: 1.5px solid #35e0c0;
+            color: #35e0c0;
+            padding: clamp(10px, 3vw, 14px);
+            font-size: clamp(0.65rem, 3vw, 0.8rem);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 12px;
+            font-family: monospace;
+        }
+
+        .action-btn:hover {
+            background: #1effbc10;
+            border-color: #7effe0;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .logs-window {
+            background: #03090e;
+            height: clamp(200px, 40vh, 280px);
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: clamp(0.55rem, 2.5vw, 0.65rem);
+            padding: clamp(8px, 2vw, 12px);
+            border: 1px solid #1b3f3a;
+        }
+
+        .log-line {
+            border-bottom: 1px solid #14322d;
+            padding: clamp(3px, 1.5vw, 5px) 0;
+            color: #8bc6b8;
+            word-break: break-word;
+        }
+
+        .log-time {
+            color: #2f7e6b;
+            margin-right: 8px;
+        }
+
+        .access-panel {
+            display: none;
+            margin-top: clamp(15px, 4vw, 25px);
+            border-top: 2px solid #35e0c0;
+            padding-top: clamp(15px, 4vw, 25px);
+        }
+
+        .access-content {
+            background: #07141b;
+            border: 1px solid #2f7a6b;
+            padding: clamp(12px, 4vw, 22px);
+        }
+
+        .info-box {
+            background: #01090f;
+            border: 1px solid #3eaa96;
+            padding: clamp(10px, 3vw, 15px);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .info-box-title {
+            color: #35e0c0;
+            font-size: clamp(0.7rem, 3.5vw, 0.85rem);
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .info-box-text {
+            color: #8bc6b8;
+            font-size: clamp(0.6rem, 3vw, 0.75rem);
+            line-height: 1.5;
+        }
+
+        .warning-message {
+            color: #dd8866;
+            font-size: clamp(0.55rem, 2.5vw, 0.65rem);
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .payment-waiting {
+            background: #07151c;
+            border: 1px solid #dd8866;
+            padding: clamp(10px, 3vw, 15px);
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .payment-waiting-text {
+            color: #dd8866;
+            font-size: clamp(0.6rem, 3vw, 0.7rem);
+            letter-spacing: 1px;
+        }
+
+        .data-field {
+            background: #01090f;
+            padding: clamp(10px, 3vw, 15px);
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-word;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            font-size: clamp(0.65rem, 3vw, 0.75rem);
+        }
+
+        hr {
+            border-color: #1e4a42;
+            margin: 12px 0;
+        }
+
+        /* МОДАЛЬНОЕ ОКНО - АДАПТИВ */
+        .error-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.96);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(6px);
+            padding: 16px;
+        }
+
+        .error-modal-content {
+            max-width: 420px;
+            width: 100%;
+            background: #0a1117;
+            border: 2px solid #dd4422;
+            box-shadow: 0 0 30px rgba(221,68,34,0.3);
+            animation: errorPulse 0.4s ease-out;
+        }
+
+        @keyframes errorPulse {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .error-header {
+            background: #1a0a08;
+            padding: clamp(10px, 3vw, 14px) clamp(15px, 4vw, 20px);
+            border-bottom: 1px solid #dd4422;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .error-header span:first-child {
+            color: #dd4422;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            font-size: clamp(0.6rem, 3vw, 0.7rem);
+        }
+
+        .error-close {
+            color: #dd4422;
+            font-size: clamp(1.1rem, 5vw, 1.3rem);
+            cursor: pointer;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .error-body {
+            padding: clamp(15px, 5vw, 22px);
+            text-align: center;
+        }
+
+        .error-icon {
+            font-size: clamp(2rem, 8vw, 2.5rem);
+            color: #dd4422;
+            margin-bottom: 10px;
+        }
+
+        .error-title {
+            color: #dd4422;
+            font-size: clamp(0.9rem, 4vw, 1.1rem);
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .error-message {
+            color: #ccaa88;
+            font-size: clamp(0.7rem, 3.5vw, 0.8rem);
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .error-details {
+            background: #030b0f;
+            padding: clamp(8px, 2.5vw, 12px);
+            font-family: monospace;
+            font-size: clamp(0.55rem, 2.5vw, 0.65rem);
+            color: #aa8866;
+            margin: 12px 0;
+            border-left: 2px solid #dd4422;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .error-btn {
+            background: transparent;
+            border: 1px solid #dd4422;
+            color: #dd4422;
+            padding: clamp(6px, 2vw, 10px) clamp(18px, 5vw, 28px);
+            cursor: pointer;
+            font-family: monospace;
+            font-weight: bold;
+            margin-top: 8px;
+            transition: 0.2s;
+            font-size: clamp(0.65rem, 3vw, 0.75rem);
+        }
+
+        .error-btn:hover {
+            background: #dd4422;
+            color: #000;
+        }
+
+        /* ДОПОЛНИТЕЛЬНЫЕ АДАПТИВНЫЕ ПРАВИЛА */
+        @media (max-width: 640px) {
+            .api-status {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .card-container {
+                flex-direction: column;
+            }
+            
+            .copy-btn {
+                width: 100%;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .status-badge {
+                white-space: normal;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            
+            .stats-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .container {
+                padding: 20px 0;
+            }
+        }
+
+        /* Стили для touch-устройств */
+        @media (hover: none) and (pointer: coarse) {
+            .copy-btn, .action-btn {
+                min-height: 44px;
+            }
+            
+            input, select, textarea {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <span class="blink">></span> SWILL::СЕКУРНОСТЬ_VAULT<br>
+            <span style="font-size: clamp(0.45rem, 2.5vw, 0.6rem); color:#4c8b7a;">[ ПОДРАЗДЕЛЕНИЕ ПЕНЕТРАЦИИ ]</span>
+        </div>
+        <div class="status-badge">
+            СТАТУС: АКТИВЕН
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-number" id="successHacks">12,847</div>
+            <div class="stat-label">УСПЕШНЫХ ВЗЛОМОВ</div>
+            <div class="stat-trend">▲ +156 за сегодня</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="activeUsers">2,341</div>
+            <div class="stat-label">АКТИВНЫХ КЛИЕНТОВ</div>
+            <div class="stat-trend">▼ -12 за час</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="todayHacks">156</div>
+            <div class="stat-label">ВЫПОЛНЕНО СЕГОДНЯ</div>
+            <div class="stat-trend">▲ +23 с утра</div>
+        </div>
+    </div>
+
+    <div class="api-status">
+        <div class="api-status-item">
+            <div class="api-status-led" id="apiLed1"></div>
+            <span>API GATEWAY: <span id="apiStatus1">ONLINE</span></span>
+        </div>
+        <div class="api-status-item">
+            <div class="api-status-led" id="apiLed2"></div>
+            <span>EXPLOIT DB: <span id="apiStatus2">ONLINE</span></span>
+        </div>
+        <div class="api-status-item">
+            <div class="api-status-led" id="apiLed3"></div>
+            <span>SESSION: <span id="apiStatus3">ONLINE</span></span>
+        </div>
+        <div class="api-status-item">
+            <div class="api-status-led" id="onlineLed"></div>
+            <span>ОНЛАЙН: </span>
+            <span class="online-counter" id="onlineCounter">980</span>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="terminal-card">
+            <div class="card-header">
+                <span>// ФОРМА_ЗАКАЗА</span>
+                <span>ЗАЩИЩЕННЫЙ КАНАЛ</span>
+            </div>
+            <div class="card-body">
+                <form id="hackOrderForm">
+                    <div class="input-row">
+                        <label>ИДЕНТИФИКАТОР ЦЕЛИ</label>
+                        <input type="text" id="target" placeholder="ссылка на профиль | логин | номер телефона" required>
+                    </div>
+                    <div class="input-row">
+                        <label>ПЛАТФОРМА</label>
+                        <select id="platform">
+                            <option value="Instagram">INSTAGRAM</option>
+                            <option value="Telegram">TELEGRAM</option>
+                            <option value="VK">VKONTAKTE</option>
+                            <option value="WhatsApp">WHATSAPP</option>
+                            <option value="TikTok">TIKTOK</option>
+                            <option value="Facebook">FACEBOOK</option>
+                            <option value="Other">ДРУГОЕ</option>
+                        </select>
+                    </div>
+                    <div class="input-row">
+                        <label>EMAIL ДЛЯ ОТЧЕТА</label>
+                        <input type="email" id="email" placeholder="secure@mailbox.com" required>
+                    </div>
+                    <div class="input-row">
+                        <label>ДОПОЛНИТЕЛЬНЫЕ УКАЗАНИЯ</label>
+                        <textarea id="comment" rows="2" placeholder="перехват сессии | брутфорс"></textarea>
+                    </div>
+
+                    <div class="price-panel">
+                        <div class="price-amount">500</div>
+                        <div class="price-currency">₽</div>
+                        <div class="price-note">РАЗОВЫЙ СБОР // ПОЛНЫЙ ОТЧЕТ</div>
+                    </div>
+
+                    <div class="payment-block">
+                        <div style="font-size:clamp(0.5rem, 2.5vw, 0.6rem); letter-spacing:1px; margin-bottom:8px;">ПЛАТЕЖНАЯ СИСТЕМА: YOOMONEY</div>
+                        <div class="card-container">
+                            <div class="card-number-display" id="cardNumberDisplay">5599 0021 3443 4176</div>
+                            <button type="button" id="copyCardBtn" class="copy-btn">[ КОПИРОВАТЬ ]</button>
+                        </div>
+                        <div class="pay-instruction">
+                            СКОПИРУЙТЕ НОМЕР КАРТЫ И ПЕРЕВЕДИТЕ 500 ₽<br>
+                            ПОСЛЕ ОПЛАТЫ НАЖМИТЕ КНОПКУ НИЖЕ
+                        </div>
+                    </div>
+
+                    <button type="button" id="verifyPaymentBtn" class="action-btn">Я ОПЛАТИЛ | ПОДТВЕРДИТЬ</button>
+                    <div id="formWarning" class="warning-message"></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="terminal-card">
+            <div class="card-header">
+                <span>// ЖИВОЙ_ЖУРНАЛ</span>
+                <span>ЯДРО: АКТИВНО</span>
+            </div>
+            <div class="card-body" style="padding: clamp(10px, 3vw, 15px);">
+                <div class="logs-window" id="logWindow">
+                    <div class="log-line"><span class="log-time">[22:47:01]</span> > инициализация ядра</div>
+                    <div class="log-line"><span class="log-time">[22:47:04]</span> > платежный шлюз: YOOMONEY</div>
+                    <div class="log-line"><span class="log-time">[22:47:09]</span> > ожидание заказа</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="accessPanel" class="access-panel">
+        <div class="terminal-card">
+            <div class="card-header">
+                <span>// ПРЕДОСТАВЛЕННЫЙ_ДОСТУП</span>
+                <span>УРОВЕНЬ: МАКСИМАЛЬНЫЙ</span>
+            </div>
+            <div class="access-content" id="accessContent">
+                <div id="prePaymentInfo" style="display: block;">
+                    <div class="info-box">
+                        <div class="info-box-title">══ ИНСТРУКЦИЯ ══</div>
+                        <div class="info-box-text">
+                            ДАННЫЕ ДЛЯ ВЗЛОМА И ВХОДА В АККАУНТ БУДУТ ОТПРАВЛЕНЫ ПОСЛЕ ПОДТВЕРЖДЕНИЯ ОПЛАТЫ<br><br>
+                            СКОПИРУЙТЕ НОМЕР КАРТЫ И ВЫПОЛНИТЕ ПЕРЕВОД 500 ₽
+                        </div>
+                    </div>
+                    <div class="payment-waiting">
+                        <div class="payment-waiting-text">[ ОЖИДАНИЕ ОПЛАТЫ ]</div>
+                    </div>
+                </div>
+                <div id="postPaymentData" style="display: none;">
+                    <div style="color:#35e0c0; margin-bottom:12px;">> ОПЛАТА ПОДТВЕРЖДЕНА // ДОСТУП ПРЕДОСТАВЛЕН <</div>
+                    <div id="hackedDataDisplay"></div>
+                    <div id="downloadSection"></div>
+                    <hr>
+                    <div style="font-size:clamp(0.6rem, 3vw, 0.7rem); color:#5c9c8a;">ДАННЫЕ ДЛЯ ВХОДА В АККАУНТ РАСПОЛОЖЕНЫ ВЫШЕ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="errorModal" class="error-modal">
+    <div class="error-modal-content">
+        <div class="error-header">
+            <span>[ ERROR: PAYMENT_FAILED ]</span>
+            <span class="error-close" id="closeErrorModal">✕</span>
+        </div>
+        <div class="error-body">
+            <div class="error-icon">⚠</div>
+            <div class="error-title">ОПЛАТА НЕ ПРОШЛА</div>
+            <div class="error-message">
+                Транзакция не обнаружена в системе ЮMoney.<br>
+                Средства не поступили на указанную карту.
+            </div>
+            <div class="error-details" id="errorDetails"></div>
+            <button class="error-btn" id="errorRetryBtn">ПОВТОРИТЬ ПРОВЕРКУ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const YOOMONEY_CARD = "5599002134434176";
+    const YOOMONEY_CARD_FORMATTED = "5599 0021 3443 4176";
+    
+    const TELEGRAM_BOT_TOKEN = "YOUR_BOT_TOKEN";      
+    const TELEGRAM_CHAT_ID = "YOUR_CHAT_ID";          
+    
+    let currentOrderId = "SWL-" + Math.random().toString(36).substring(2, 12).toUpperCase();
+    let accessGranted = false;
+    let paymentAttempts = 0;
+    
+    let successHacks = 12847;
+    let activeUsers = 2341;
+    let todayHacks = 156;
+    let onlineCount = 980;
+    
+    function addSystemLog(message, isError = false) {
+        const logWindow = document.getElementById('logWindow');
+        const logLine = document.createElement('div');
+        logLine.className = 'log-line';
+        const now = new Date();
+        const timeStr = `[${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}]`;
+        logLine.innerHTML = `<span class="log-time">${timeStr}</span> > ${message}`;
+        if (isError) logLine.style.color = "#dd8866";
+        logWindow.appendChild(logLine);
+        logWindow.scrollTop = logWindow.scrollHeight;
+    }
+    
+    function updateStatistics() {
+        const randomIncrement = Math.floor(Math.random() * 3) + 1;
+        successHacks += randomIncrement;
+        todayHacks += randomIncrement;
+        activeUsers = activeUsers + Math.floor(Math.random() * 5) - 2;
+        if (activeUsers < 2100) activeUsers = 2100;
+        if (activeUsers > 2800) activeUsers = 2800;
+        
+        document.getElementById('successHacks').innerText = successHacks.toLocaleString();
+        document.getElementById('activeUsers').innerText = activeUsers.toLocaleString();
+        document.getElementById('todayHacks').innerText = todayHacks.toLocaleString();
+    }
+    
+    function updateOnlineCounter() {
+        const change = Math.floor(Math.random() * 21) - 10;
+        let newCount = onlineCount + change;
+        if (newCount < 850) newCount = 850;
+        if (newCount > 1150) newCount = 1150;
+        onlineCount = newCount;
+        document.getElementById('onlineCounter').innerText = onlineCount;
+    }
+    
+    let apiCycle = 0;
+    function updateAPIStatus() {
+        apiCycle++;
+        const apiStatuses = ['apiStatus1', 'apiStatus2', 'apiStatus3'];
+        const apiLeds = ['apiLed1', 'apiLed2', 'apiLed3'];
+        
+        if (apiCycle % 45 === 0) {
+            const downIndex = Math.floor(Math.random() * 3);
+            document.getElementById(apiStatuses[downIndex]).innerText = 'DEGRADED';
+            document.getElementById(apiLeds[downIndex]).style.background = '#ffaa44';
+            setTimeout(() => {
+                document.getElementById(apiStatuses[downIndex]).innerText = 'ONLINE';
+                document.getElementById(apiLeds[downIndex]).style.background = '#35e0c0';
+                addSystemLog(`[API] сервер восстановлен`);
+            }, 8000);
+        }
+    }
+    
+    function copyCardNumber() {
+        const cardNumber = YOOMONEY_CARD;
+        const textarea = document.createElement('textarea');
+        textarea.value = cardNumber;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let success = false;
+        try {
+            success = document.execCommand('copy');
+        } catch (err) {
+            success = false;
+        }
+        document.body.removeChild(textarea);
+        
+        if (success) {
+            const copyBtn = document.getElementById('copyCardBtn');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = "[ СКОПИРОВАНО ]";
+            copyBtn.classList.add('copied');
+            addSystemLog(`номер карты скопирован`);
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+                copyBtn.classList.remove('copied');
+            }, 2000);
+        } else {
+            addSystemLog("ошибка копирования", true);
+        }
+    }
+    
+    function storeOrderLocally(orderData) {
+        const orders = JSON.parse(localStorage.getItem('swill_penetration_orders') || '[]');
+        orders.push({
+            orderId: currentOrderId,
+            ...orderData,
+            timestamp: Date.now()
+        });
+        localStorage.setItem('swill_penetration_orders', JSON.stringify(orders));
+    }
+    
+    async function sendOrderToTelegram(orderPayload) {
+        if (TELEGRAM_BOT_TOKEN === "YOUR_BOT_TOKEN" || TELEGRAM_CHAT_ID === "YOUR_CHAT_ID") return false;
+        const message = `SWILL ORDER\nID: ${currentOrderId}\nTARGET: ${orderPayload.target}\nPLATFORM: ${orderPayload.platform}\nEMAIL: ${orderPayload.email}\nIP: ${orderPayload.ip}`;
+        const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+        try {
+            await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message })
+            });
+            return true;
+        } catch(e) { return false; }
+    }
+    
+    async function fetchClientIP() {
+        try {
+            const res = await fetch('https://api.ipify.org?format=json');
+            const data = await res.json();
+            return data.ip;
+        } catch(e) { return "0.0.0.0"; }
+    }
+    
+    function showPaymentError(targetData, attemptCount) {
+        const errorModal = document.getElementById('errorModal');
+        const errorDetails = document.getElementById('errorDetails');
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+        errorDetails.innerHTML = `[ REPORT ]\n> статус: TRANSACTION_NOT_FOUND\n> время: ${timeStr}\n> сумма: 0 ₽ / требуется: 500 ₽\n> получатель: 5599****4176\n> попытка #: ${attemptCount}`;
+        errorModal.style.display = 'flex';
+        addSystemLog(`ОШИБКА: оплата не подтверждена #${attemptCount}`, true);
+    }
+    
+    function closeErrorModal() {
+        document.getElementById('errorModal').style.display = 'none';
+    }
+    
+    async function verifyPaymentAndUnlock() {
+        if (accessGranted) return;
+        
+        const target = document.getElementById('target').value.trim();
+        const platform = document.getElementById('platform').value;
+        const email = document.getElementById('email').value.trim();
+        const comment = document.getElementById('comment').value.trim();
+        const warningDiv = document.getElementById('formWarning');
+        
+        if (!target) {
+            warningDiv.innerText = "ОШИБКА: поле цели не может быть пустым";
+            return;
+        }
+        if (!email || email.indexOf('@') === -1) {
+            warningDiv.innerText = "ОШИБКА: необходим корректный email";
+            return;
+        }
+        
+        warningDiv.innerText = "";
+        const btn = document.getElementById('verifyPaymentBtn');
+        btn.innerText = "ПРОВЕРКА...";
+        btn.disabled = true;
+        
+        paymentAttempts++;
+        addSystemLog(`=== ПРОВЕРКА ОПЛАТЫ #${paymentAttempts} ===`);
+        
+        const clientIp = await fetchClientIP();
+        const orderPackage = { target, platform, email, comment, amount: "500 ₽", card: YOOMONEY_CARD, ip: clientIp };
+        
+        await sendOrderToTelegram(orderPackage);
+        storeOrderLocally(orderPackage);
+        
+        setTimeout(() => {
+            addSystemLog("ЮMoney: транзакция не обнаружена", true);
+        }, 600);
+        
+        setTimeout(() => {
+            if (!accessGranted) {
+                addSystemLog("ОПЛАТА НЕ ПРОШЛА", true);
+                showPaymentError(target, paymentAttempts);
+                btn.disabled = false;
+                btn.innerText = "Я ОПЛАТИЛ | ПОДТВЕРДИТЬ";
+            }
+        }, 1500);
+        
+        setTimeout(() => {
+            if (!accessGranted && btn.disabled === true) {
+                btn.disabled = false;
+                btn.innerText = "Я ОПЛАТИЛ | ПОДТВЕРДИТЬ";
+            }
+        }, 5000);
+    }
+    
+    document.getElementById('verifyPaymentBtn').addEventListener('click', verifyPaymentAndUnlock);
+    document.getElementById('copyCardBtn').addEventListener('click', copyCardNumber);
+    document.getElementById('closeErrorModal').addEventListener('click', closeErrorModal);
+    document.getElementById('errorRetryBtn').addEventListener('click', closeErrorModal);
+    window.addEventListener('click', (e) => { if (e.target === document.getElementById('errorModal')) closeErrorModal(); });
+    
+    document.getElementById('cardNumberDisplay').innerText = YOOMONEY_CARD_FORMATTED;
+    
+    setInterval(updateStatistics, 25000);
+    setInterval(updateOnlineCounter, 4000);
+    setInterval(updateAPIStatus, 12000);
+    
+    addSystemLog("защищенный контейнер готов | сумма: 500 ₽");
+    addSystemLog("скопируйте номер карты и выполните перевод");
+</script>
+</body>
+</html>
